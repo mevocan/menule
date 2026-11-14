@@ -10,7 +10,12 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
+/**
+ * Web (Nuxt) oturumu Sanctum SPA cookie'si ile açar. Mobil uygulama cookie kullanmaz:
+ * isteğe `device_name` ekler ve yanıtta bir Bearer token alır.
+ */
 class AuthController extends Controller
 {
     public function register(Request $request): JsonResponse
@@ -20,6 +25,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'restaurant_name' => ['required', 'string', 'max:120'],
+            'device_name' => ['sometimes', 'string', 'max:255'],
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -37,6 +43,10 @@ class AuthController extends Controller
             return $user;
         });
 
+        if (isset($data['device_name'])) {
+            return response()->json($this->tokenPayload($user, $data['device_name']), 201);
+        }
+
         Auth::login($user);
         $request->session()->regenerate();
 
@@ -49,6 +59,17 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
+        $device = $request->validate(['device_name' => ['sometimes', 'string', 'max:255']])['device_name'] ?? null;
+
+        if ($device !== null) {
+            if (! Auth::guard('web')->validate($credentials)) {
+                throw ValidationException::withMessages(['email' => 'E-posta veya şifre hatalı.']);
+            }
+
+            $user = User::where('email', $credentials['email'])->firstOrFail();
+
+            return response()->json($this->tokenPayload($user, $device));
+        }
 
         if (! Auth::attempt($credentials)) {
             throw ValidationException::withMessages(['email' => 'E-posta veya şifre hatalı.']);
@@ -61,6 +82,14 @@ class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        $token = $request->user()->currentAccessToken();
+
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+
+            return response()->noContent();
+        }
+
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -71,6 +100,13 @@ class AuthController extends Controller
     public function user(Request $request): JsonResponse
     {
         return response()->json($this->userPayload($request->user()));
+    }
+
+    private function tokenPayload(User $user, string $device): array
+    {
+        return $this->userPayload($user) + [
+            'token' => $user->createToken($device)->plainTextToken,
+        ];
     }
 
     private function userPayload(User $user): array
