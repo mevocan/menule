@@ -88,7 +88,7 @@ Prompt kuralları:
 
 ## Temalar
 
-Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. Hepsi aynı `menu` prop'unu alır. Veritabanında sadece `restaurants.theme` tutulur; geçerli anahtarlar `Restaurant::THEMES`, `utils/themes.ts` ve mobildeki `menuThemes` listesinde birlikte güncellenir. Tema seçim ekranı aynı menüyü bütün temalarda yan yana gösterir. Anasayfadaki örnek menü tek temayla gösterilir; tema farkları panelde görülür.
+Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. Hepsi aynı `menu` prop'unu alır. Veritabanında sadece `restaurants.theme` tutulur; geçerli anahtarlar `Restaurant::THEMES`, `utils/themes.ts` ve mobildeki `menuThemes` listesinde birlikte güncellenir. Tema seçim ekranı tek bir telefon çerçevesi gösterir; oklar, ← → tuşları veya kaydırmayla menü temadan temaya kayar. Göz atmak kaydetmez, "Bu temayı kullan" kaydeder. Anasayfadaki örnek menü tek temayla gösterilir; tema farkları panelde görülür.
 
 ## QR
 

@@ -1,6 +1,7 @@
 <!--
-  The owner's own menu in every theme, side by side as phone-sized previews.
-  Picking one saves it right away. An empty menu is previewed with a short sample menu.
+  The owner's own menu in one phone frame. The phone stays put; arrows, the ← → keys or a swipe slide
+  the menu inside it from one theme to the next. Browsing saves nothing: "Bu temayı kullan" does.
+  An empty menu is previewed with a short sample menu.
 -->
 <script setup lang="ts">
 import type { PublicMenu, ThemeKey } from '~/types/menu'
@@ -12,9 +13,9 @@ const { show } = useToast()
 /** The preview canvas: a 390px-wide phone, scaled down to fit. */
 const PHONE_W = 390
 const PHONE_H = 760
-const GAP = 24
-const MIN_W = 232
 const MAX_W = 320
+/** Room for an arrow button on each side of the phone. */
+const ARROWS = 2 * 60
 
 const restaurant = computed(() => store.restaurant)
 
@@ -34,51 +35,69 @@ const ownMenu = computed<PublicMenu>(() => ({
 const isSample = computed(() => !ownMenu.value.categories.length)
 const previewMenu = computed(() => isSample.value ? sampleMenu(ownMenu.value.name, ownMenu.value.logo_url) : ownMenu.value)
 
-// Selection: shown at once, reverted if the server says no.
-const selected = ref<ThemeKey>(themeInfo(restaurant.value?.theme).key)
-watch(() => restaurant.value?.theme, t => (selected.value = themeInfo(t).key))
-const saving = ref<ThemeKey | null>(null)
+const current = computed(() => themeInfo(restaurant.value?.theme).key)
+
+// What the phone shows. Starts on the saved theme.
+const index = ref(Math.max(0, THEMES.findIndex(t => t.key === current.value)))
+const shown = computed(() => THEMES[index.value]!)
+
+function go(to: number) {
+  index.value = Math.min(THEMES.length - 1, Math.max(0, to))
+}
+
+function onKey(event: KeyboardEvent) {
+  if (event.key === 'ArrowLeft') go(index.value - 1)
+  else if (event.key === 'ArrowRight') go(index.value + 1)
+  else return
+  event.preventDefault()
+}
+
+// Swipe: horizontal moves of 40px or more, clearly more sideways than up or down (that's scrolling the menu).
+let startX = 0
+let startY = 0
+function onTouchStart(event: TouchEvent) {
+  startX = event.touches[0]!.clientX
+  startY = event.touches[0]!.clientY
+}
+function onTouchEnd(event: TouchEvent) {
+  const dx = event.changedTouches[0]!.clientX - startX
+  const dy = event.changedTouches[0]!.clientY - startY
+  if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index.value + (dx < 0 ? 1 : -1))
+}
+
+const saving = ref(false)
 const error = ref('')
 
-async function choose(key: ThemeKey) {
-  if (saving.value) return
-  const before = themeInfo(restaurant.value?.theme).key
-  if (key === before) return
-  selected.value = key
+async function use(key: ThemeKey) {
+  if (saving.value || key === current.value) return
   error.value = ''
-  saving.value = key
+  saving.value = true
   try {
     await store.update({ theme: key })
     show(`${themeInfo(key).name} teması seçildi`)
   }
   catch (e) {
-    selected.value = before
     error.value = toFormErrors(e).message || 'Tema kaydedilemedi. Tekrar deneyin.'
   }
   finally {
-    saving.value = null
+    saving.value = false
   }
 }
 
-// Fit every preview side by side when there is room; otherwise a horizontal row to swipe.
+// The phone takes what's left after the arrows, up to MAX_W.
 const row = ref<HTMLElement | null>(null)
-const frameW = ref(272)
-const sideBySide = ref(false)
+const frameW = ref(280)
 let observer: ResizeObserver | undefined
-
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
-    const width = entry!.contentRect.width
-    const fit = (width - GAP * (THEMES.length - 1)) / THEMES.length
-    sideBySide.value = fit >= MIN_W
-    frameW.value = Math.floor(sideBySide.value ? Math.min(MAX_W, fit) : Math.min(288, width * 0.78))
+    frameW.value = Math.floor(Math.min(MAX_W, entry!.contentRect.width - ARROWS))
   })
   if (row.value) observer.observe(row.value)
 })
 onBeforeUnmount(() => observer?.disconnect())
 
-// The frame has a 2px border on each side; the phone fills what is inside it.
-const scale = computed(() => (frameW.value - 4) / PHONE_W)
+// The frame has a 5px border on each side; the phone fills what is inside it.
+const scale = computed(() => (frameW.value - 10) / PHONE_W)
 const frameH = computed(() => Math.round(PHONE_H * scale.value))
 </script>
 
@@ -88,74 +107,119 @@ const frameH = computed(() => Math.round(PHONE_H * scale.value))
       Tema
     </h2>
     <p class="measure mt-1 text-graphite-2">
-      Müşterileriniz menünüzü telefonda böyle görür. Seçtiğiniz tema hemen kaydedilir.
+      Müşterileriniz menünüzü telefonda böyle görür. Oklarla ya da telefonu yana kaydırarak temalara bakın, beğendiğinizi seçin.
     </p>
     <p v-if="isSample" class="measure mt-3 text-small">
       <span class="font-semibold">Bu bir örnek menü.</span>
-      Menünüze ürün ekleyince önizlemelerde kendi menünüzü görürsünüz.
+      Menünüze ürün ekleyince önizlemede kendi menünüzü görürsünüz.
     </p>
 
     <FormBanner v-if="error" class="mt-4" :message="error" />
 
-    <div ref="row" class="mt-5">
-      <fieldset class="min-w-0">
-        <legend class="sr-only">
-          Menü teması
-        </legend>
-        <div
-          class="flex gap-6"
-          :class="sideBySide ? '' : '-mx-4 snap-x snap-mandatory overflow-x-auto px-4 pb-3 md:-mx-8 md:px-8'"
-        >
-          <label
-            v-for="theme in THEMES"
+    <div
+      ref="row"
+      class="mt-6 flex max-w-[480px] items-center justify-center gap-3"
+      role="group"
+      aria-roledescription="tema gezgini"
+      aria-label="Temalar"
+      tabindex="0"
+      @keydown="onKey"
+    >
+      <button
+        type="button"
+        class="grid size-12 shrink-0 place-items-center rounded-full border border-rule bg-paper text-h2 hover:border-line-strong disabled:opacity-30"
+        aria-label="Önceki tema"
+        :disabled="index === 0"
+        @click="go(index - 1)"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+
+      <div
+        class="relative shrink-0 overflow-hidden rounded-[24px] border-[5px] border-graphite shadow-pop"
+        :style="{ width: `${frameW}px`, height: `${frameH + 10}px`, background: shown.ground }"
+        @touchstart.passive="onTouchStart"
+        @touchend.passive="onTouchEnd"
+      >
+        <div class="track flex h-full" :style="{ transform: `translateX(-${index * 100}%)` }">
+          <div
+            v-for="(theme, i) in THEMES"
             :key="theme.key"
-            class="relative block shrink-0 cursor-pointer snap-start"
-            :style="{ width: `${frameW}px` }"
+            class="h-full w-full shrink-0 overflow-hidden"
+            :style="{ background: theme.ground }"
+            :aria-hidden="i !== index"
           >
-            <input
-              type="radio"
-              name="theme"
-              class="peer sr-only"
-              :value="theme.key"
-              :checked="selected === theme.key"
-              :disabled="saving !== null"
-              :aria-describedby="`theme-${theme.key}-desc`"
-              @change="choose(theme.key)"
-            >
-            <div
-              class="relative overflow-hidden rounded-control border-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
-              :class="selected === theme.key ? 'border-ink' : 'border-rule hover:border-line-strong'"
-              :style="{ height: `${frameH + 4}px`, background: theme.ground }"
-            >
-              <div
-                class="origin-top-left"
-                :style="{ width: `${PHONE_W}px`, height: `${PHONE_H}px`, transform: `scale(${scale})` }"
-              >
-                <!-- Desktop: the preview scrolls with the wheel. Touch: fixed, so swiping moves the row, not the menu. -->
-                <div class="h-full overflow-hidden overscroll-contain lg:overflow-y-auto" :class="sideBySide && 'preview-scroll'">
-                  <div inert aria-hidden="true">
-                    <MenuTheme :menu="previewMenu" :theme="theme.key" preview />
-                  </div>
+            <div class="origin-top-left" :style="{ width: `${PHONE_W}px`, height: `${PHONE_H}px`, transform: `scale(${scale})` }">
+              <!-- The menu scrolls inside the phone; sideways swipes change the theme. -->
+              <div class="h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                <div inert>
+                  <MenuTheme :menu="previewMenu" :theme="theme.key" preview />
                 </div>
               </div>
             </div>
-            <span class="mt-3 flex items-baseline justify-between gap-3">
-              <span class="text-item font-semibold">{{ theme.name }}</span>
-              <span v-if="saving === theme.key" class="text-small text-graphite-2">Kaydediliyor…</span>
-              <span v-else-if="selected === theme.key" class="text-small font-semibold text-ink">Seçili</span>
-            </span>
-            <span :id="`theme-${theme.key}-desc`" class="mt-0.5 block text-small text-graphite-2">
-              {{ theme.description }}
-            </span>
-          </label>
+          </div>
         </div>
-      </fieldset>
+      </div>
+
+      <button
+        type="button"
+        class="grid size-12 shrink-0 place-items-center rounded-full border border-rule bg-paper text-h2 hover:border-line-strong disabled:opacity-30"
+        aria-label="Sonraki tema"
+        :disabled="index === THEMES.length - 1"
+        @click="go(index + 1)"
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <div class="mt-5 max-w-[480px] text-center">
+      <div class="flex justify-center gap-2" role="group" aria-label="Tema seç">
+        <button
+          v-for="(theme, i) in THEMES"
+          :key="theme.key"
+          type="button"
+          class="grid size-6 place-items-center"
+          :aria-label="theme.name"
+          :aria-current="i === index ? 'true' : undefined"
+          @click="go(i)"
+        >
+          <span class="block size-2.5 rounded-full" :class="i === index ? 'bg-ink' : 'bg-rule'" />
+        </button>
+      </div>
+
+      <p class="mt-3 flex items-baseline justify-center gap-2" aria-live="polite">
+        <span class="text-item font-semibold">{{ shown.name }}</span>
+        <span class="text-small text-graphite-2">{{ index + 1 }}/{{ THEMES.length }}</span>
+        <span v-if="shown.key === current" class="text-small font-semibold text-ink">Seçili</span>
+      </p>
+      <p class="mx-auto mt-1 max-w-[360px] text-small text-graphite-2">
+        {{ shown.description }}
+      </p>
+
+      <button
+        v-if="shown.key !== current"
+        type="button"
+        class="btn-primary mt-4"
+        :disabled="saving"
+        @click="use(shown.key)"
+      >
+        {{ saving ? 'Kaydediliyor…' : 'Bu temayı kullan' }}
+      </button>
+      <p v-else class="mt-4 text-small text-graphite-2">
+        Menünüz şu an bu temayla görünüyor.
+      </p>
     </div>
   </section>
 </template>
 
 <style scoped>
-.preview-scroll {
-  scrollbar-width: thin;
+.track {
+  transition: transform 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
 }
 </style>
