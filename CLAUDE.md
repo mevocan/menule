@@ -99,7 +99,7 @@ Türk Gıda Kodeksi ve Bakanlığın toplu tüketim yerleri kılavuzu: ürünler
 
 ## Temalar
 
-Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. Hepsi aynı `menu` prop'unu alır. Veritabanında sadece `restaurants.theme` tutulur; geçerli anahtarlar `Restaurant::THEMES`, `utils/themes.ts` ve mobildeki `menuThemes` listesinde birlikte güncellenir. Tema seçim ekranı tek bir telefon çerçevesi gösterir; oklar, ← → tuşları veya kaydırmayla menü temadan temaya kayar. Göz atmak kaydetmez, "Bu temayı kullan" kaydeder. Anasayfadaki örnek menü tek temayla gösterilir; tema farkları panelde görülür.
+Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. Hepsi aynı `menu` prop'unu alır. Veritabanında sadece `restaurants.theme` tutulur; geçerli anahtarlar `Restaurant::THEMES`, ve `utils/themes.ts` içinde birlikte güncellenir. Tema seçim ekranı tek bir telefon çerçevesi gösterir; oklar, ← → tuşları veya kaydırmayla menü temadan temaya kayar. Göz atmak kaydetmez, "Bu temayı kullan" kaydeder. Anasayfadaki örnek menü tek temayla gösterilir; tema farkları panelde görülür.
 
 ## QR
 
@@ -112,6 +112,7 @@ Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. H
 
 - Sipariş, sepet, ödeme, masa takibi
 - Abonelik, ücretli plan, ödeme entegrasyonu
+- Mobil uygulama (panel telefonda web üzerinden çalışır)
 - Çoklu dil, özel domain
 - Bir kullanıcıya birden fazla restoran, şube
 - Admin paneli, istatistik, ziyaretçi sayacı
@@ -133,11 +134,4 @@ Sırayla ilerle. Her aşamada sadece o aşamanın işini yap, bitince dur ve öz
 5. **Yayın:** temalar, tema seçimi, `publish`, `/qr/[slug]` sayfası.
 6. **QR:** stil seçimi ve indirme.
 7. **Deploy:** Coolify ayarları, kuyruk worker'ı, kalıcı dosya alanı.
-8. **Mobil (Flutter):** Aşama 7 ve gerçek fotoğraf testi bittikten sonra. Detay aşağıda.
 
-## Mobil (Aşama 8)
-
-- `mobile/` Flutter uygulaması, sadece restoran sahibi paneli. Müşteri tarafı web'de kalır (`/qr/{slug}`).
-- Aynı API'yi kullanır, yeni iş kuralı yok. Auth: Sanctum token (mobil cookie kullanmaz); login/register token döndürecek şekilde genişletilir, web'in cookie akışı bozulmaz.
-- Ekranlar: giriş/kayıt, menü düzenleme + fotoğraf yükleme (kamera veya galeri, uzun kenar 2000px JPEG'e küçültülür), tasarım (tema seçimi, yayınla, QR'ı PNG olarak paylaş).
-- API adresi derleme zamanında verilir (`--dart-define=API_URL=...`), deploy edilmiş backend'e bağlanır.

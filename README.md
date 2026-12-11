@@ -99,18 +99,6 @@ Menü okumayı arayüz olmadan denemek için:
 docker compose exec app php artisan menu:read storage/app/ornek1.jpg storage/app/ornek2.jpg
 ```
 
-## Mobil uygulama
-
-`mobile/` restoran sahibinin paneli, Flutter ile (Android ve iOS). Web ile aynı API'yi kullanır; giriş Sanctum token ile yapılır (`/login` ve `/register` isteğine `device_name` eklenince yanıtta `token` döner). Ekranlar: giriş/kayıt, menü düzenleme ve fotoğraftan okuma (kamera veya galeri), tasarım (yayınla, tema, restoran bilgileri, QR'ı PNG olarak paylaş).
-
-```bash
-cd mobile
-flutter run                                                  # canlı API'ye bağlanır
-flutter run --dart-define=API_URL=http://10.0.2.2:8000       # Android emülatöründen yerel backend
-```
-
-`API_URL` ve `SITE_URL` derleme zamanında verilir; varsayılanlar canlı adreslerdir. Yerel backend için düz HTTP yalnızca debug derlemesinde açıktır.
-
 ## Deploy (Coolify)
 
 Backend ve frontend aynı repodan iki ayrı Dockerfile uygulaması olarak çalışır.
