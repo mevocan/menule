@@ -33,7 +33,7 @@ const steps = [
   },
   {
     title: 'Temanızı seçin',
-    text: 'Menünüz üç temada yan yana önizlenir: Çini, Pano ve Akşam. Seçtiğiniz tema hemen kaydedilir.',
+    text: 'Menünüz bütün temalarda yan yana önizlenir. Fotoğraflı menüler için Vitrin ve Ocak, sade listeler için Çini, Pano ve Akşam. Seçtiğiniz tema hemen kaydedilir.',
     img: '/screenshots/03-temalar.png',
     alt: 'Aynı menünün Çini, Pano ve Akşam temalarında telefon önizlemeleri.',
     w: 1792,
@@ -47,12 +47,6 @@ const steps = [
     w: 1440,
     h: 886,
   },
-]
-
-const themes = [
-  { name: 'Çini', text: 'Beyaz zemin, kobalt mavisi, çini deseni.', img: '/screenshots/menu-cini.png' },
-  { name: 'Pano', text: 'Fıstık yeşili zemin, iri ve dar harfler.', img: '/screenshots/menu-pano.png' },
-  { name: 'Akşam', text: 'Koyu zemin, ortalanmış sakin yazı.', img: '/screenshots/menu-aksam.png' },
 ]
 
 const features = [
@@ -100,7 +94,6 @@ const faqs = [
         <nav aria-label="Sayfa" class="ml-6 hidden gap-6 md:flex">
           <a href="#ornek" class="font-semibold text-graphite-2 hover:text-graphite">Örnek</a>
           <a href="#nasil" class="font-semibold text-graphite-2 hover:text-graphite">Nasıl çalışır</a>
-          <a href="#temalar" class="font-semibold text-graphite-2 hover:text-graphite">Temalar</a>
           <a href="#sss" class="font-semibold text-graphite-2 hover:text-graphite">Sorular</a>
         </nav>
         <NuxtLink to="/giris" class="btn-text ml-auto">
@@ -194,36 +187,6 @@ const faqs = [
               >
             </li>
           </ol>
-        </div>
-      </section>
-
-      <!-- What diners see -->
-      <section id="temalar" aria-labelledby="temalar-title" class="scroll-mt-4 py-16 lg:py-24">
-        <div class="mx-auto max-w-6xl px-4 md:px-8">
-          <h2 id="temalar-title" class="font-condensed text-h1">
-            Müşterileriniz böyle görür
-          </h2>
-          <p class="measure mt-2 text-graphite-2">
-            Aynı menü, üç tema. Telefonda hızlı açılır, kategoriler arasında kolayca gezilir.
-          </p>
-          <ul class="-mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-            <li v-for="theme in themes" :key="theme.name" class="w-[68%] shrink-0 snap-start md:w-auto">
-              <img
-                :src="theme.img"
-                width="780"
-                height="1688"
-                :alt="`Örnek menü, ${theme.name} temasıyla telefonda.`"
-                loading="lazy"
-                class="w-full rounded-[18px] border-[5px] border-graphite"
-              >
-              <p class="mt-4 text-item font-semibold">
-                {{ theme.name }}
-              </p>
-              <p class="text-small text-graphite-2">
-                {{ theme.text }}
-              </p>
-            </li>
-          </ul>
         </div>
       </section>
 

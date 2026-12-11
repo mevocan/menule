@@ -1,5 +1,5 @@
 <!--
-  The owner's own menu in all three themes, side by side as phone-sized previews.
+  The owner's own menu in every theme, side by side as phone-sized previews.
   Picking one saves it right away. An empty menu is previewed with a short sample menu.
 -->
 <script setup lang="ts">
@@ -60,7 +60,7 @@ async function choose(key: ThemeKey) {
   }
 }
 
-// Fit three previews side by side when there is room; otherwise a horizontal row to swipe.
+// Fit every preview side by side when there is room; otherwise a horizontal row to swipe.
 const row = ref<HTMLElement | null>(null)
 const frameW = ref(272)
 const sideBySide = ref(false)
@@ -69,7 +69,7 @@ let observer: ResizeObserver | undefined
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
     const width = entry!.contentRect.width
-    const fit = (width - GAP * 2) / 3
+    const fit = (width - GAP * (THEMES.length - 1)) / THEMES.length
     sideBySide.value = fit >= MIN_W
     frameW.value = Math.floor(sideBySide.value ? Math.min(MAX_W, fit) : Math.min(288, width * 0.78))
   })

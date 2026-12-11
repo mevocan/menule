@@ -133,4 +133,9 @@ const menuThemes = [
       0xFFCFE6A1, 0xFF13311C),
   PublicTheme('sade', 'Akşam', 'Koyu zemin, ortalanmış sakin yazı. Ürün fotoğrafları tabak gibi yuvarlak görünür.', 0xFF0F2B31,
       0xFFEEF2EC),
+  PublicTheme('vitrin', 'Vitrin',
+      'Açık zemin, beyaz kartlar. Her ürünün fotoğrafı yanında büyük durur; menü kapak fotoğrafıyla açılır.', 0xFFF6F4F0, 0xFF1E1B18),
+  PublicTheme('ocak', 'Ocak',
+      'Kömür rengi zemin, ateş turuncusu fiyatlar. Fotoğraflı ürünler tam genişlikte, adı ve fiyatı fotoğrafın üstünde.', 0xFF15110E,
+      0xFFF4EDE4),
 ];

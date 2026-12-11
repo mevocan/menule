@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 #[Fillable(['name', 'slug', 'theme', 'logo_path'])]
 class Restaurant extends Model
 {
-    public const THEMES = ['klasik', 'modern', 'sade'];
+    public const THEMES = ['klasik', 'modern', 'sade', 'vitrin', 'ocak'];
 
     protected function casts(): array
     {

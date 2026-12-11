@@ -1,6 +1,6 @@
 # Menüle: diner themes
 
-Scope: the three public menu themes (`components/themes/`), rendered on `/qr/[slug]` and as previews on `/panel/tasarim`. They do **not** use the owner app's tokens (`plan.md`); each theme carries its own scoped tokens and loads only its own font.
+Scope: the public menu themes (`components/themes/`), rendered on `/qr/[slug]` and as previews on `/panel/tasarim`. They do **not** use the owner app's tokens (`plan.md`); each theme carries its own scoped tokens and loads only its own font.
 
 ## 1. Brief
 
@@ -147,6 +147,19 @@ Desktop: centred 560px column.
 - Motion: none on load. Smooth scroll on category jumps (instant with reduced motion). Akşam's sheet opens with a 150ms fade.
 - Focus: each theme has its own visible focus ring in its own ink.
 
-## 7. Notes for later passes
+## 7. Photo pass (2026-12)
+
+The owner found photos too small and the menus amateur. Changes:
+
+- **Çini:** a photo item shows its photo full width (16:10) above the name line, set in a thin cobalt frame like a tile in its grout. Was a 68px square.
+- **Akşam:** plates grow from 120px to 200px.
+- **Pano:** unchanged; its photos were already full width 4:3.
+
+Two photo-first themes added:
+
+- **Vitrin** (key `vitrin`): the display case. Ground `#F6F4F0`, white cards, ink `#1E1B18`, muted `#675F57`, prices kiremit `#B4441C`. Plus Jakarta Sans 400–800. The first item photo in menu order opens the page as a 220px cover; the name sits on a white card overlapping it. Each item is a card with text left and a 116px (136px from 480px) photo right. Sticky pill tabs. Bold thing: the cover plus big right-hand photos, the delivery-app layout diners already know.
+- **Ocak** (key `ocak`): the grill at night. Ground `#15110E`, text `#F4EDE4`, muted `#B5A797`, ember `#F28C28`. Bricolage Grotesque 400–800. A photo item is a full-width 4:3 tile with name and an ember price pill on a dark fade at its foot; an item without a photo is a ruled row. Sticky underlined tabs. Bold thing: the photo tiles. Used for the landing page example.
+
+## 8. Notes for later passes
 
 - Remove-one-accessory check after screenshots: candidates are the closing tile band (Çini), the item counts (Pano), the short rule under `h2` (Akşam).

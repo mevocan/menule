@@ -21,4 +21,4 @@ export interface PublicMenu {
   categories: PublicCategory[]
 }
 
-export type ThemeKey = 'klasik' | 'modern' | 'sade'
+export type ThemeKey = 'klasik' | 'modern' | 'sade' | 'vitrin' | 'ocak'

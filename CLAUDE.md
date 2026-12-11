@@ -88,7 +88,7 @@ Prompt kuralları:
 
 ## Temalar
 
-3 tema, `components/themes/` altında birer Vue bileşeni. Hepsi aynı `menu` prop'unu alır. Veritabanında sadece `restaurants.theme` tutulur. Tema seçim ekranı aynı menüyü üç temada yan yana gösterir.
+Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. Hepsi aynı `menu` prop'unu alır. Veritabanında sadece `restaurants.theme` tutulur; geçerli anahtarlar `Restaurant::THEMES`, `utils/themes.ts` ve mobildeki `menuThemes` listesinde birlikte güncellenir. Tema seçim ekranı aynı menüyü bütün temalarda yan yana gösterir. Anasayfadaki örnek menü tek temayla gösterilir; tema farkları panelde görülür.
 
 ## QR
 
@@ -118,7 +118,7 @@ Sırayla ilerle. Her aşamada sadece o aşamanın işini yap, bitince dur ve öz
 2. **MenuReader:** sınıf, prompt, doğrulama ve `menu:read` komutu. Arayüz yok. Gerçek menü fotoğraflarıyla elle test, proje bitince (Aşama 7'den sonra) yapılacak.
 3. **Düzenleme:** kategori ve ürün CRUD, sıralama, ürün görseli. Elle sıfırdan menü oluşturma bu ekranla yapılır.
 4. **Yükleme:** `menu_imports`, job, limit, tablolara yazma, panelde (düzenleme ekranına) yükleme alanı ve durum sorgusu.
-5. **Yayın:** 3 tema, tema seçimi, `publish`, `/qr/[slug]` sayfası.
+5. **Yayın:** temalar, tema seçimi, `publish`, `/qr/[slug]` sayfası.
 6. **QR:** stil seçimi ve indirme.
 7. **Deploy:** Coolify ayarları, kuyruk worker'ı, kalıcı dosya alanı.
 8. **Mobil (Flutter):** Aşama 7 ve gerçek fotoğraf testi bittikten sonra. Detay aşağıda.

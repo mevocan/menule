@@ -177,10 +177,10 @@ function trap(event: KeyboardEvent) {
 /* Plates: a light rim around a round crop. Food from above, or the logo set on a plate. */
 .plate {
   display: block;
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 16px;
-  padding: 4px;
+  width: 200px;
+  height: 200px;
+  margin: 8px auto 18px;
+  padding: 5px;
   border-radius: 50%;
   background: var(--ay);
 }

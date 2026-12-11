@@ -1,18 +1,16 @@
 <!--
   Landing page worked example: a paper menu photo on one side, the menu Menüle makes from it
-  on the other, live in a phone frame with a theme switch. Data: utils/demoMenu.ts.
+  on the other, live in a phone frame. One theme only: owners compare themes in the panel. Data: utils/demoMenu.ts.
 -->
 <script setup lang="ts">
-import type { ThemeKey } from '~/types/menu'
-
 /** Same canvas as the theme picker: a 390px-wide phone, scaled into the frame. */
 const PHONE_W = 390
 const PHONE_H = 760
 const FRAME_W = 300
 const scale = (FRAME_W - 10) / PHONE_W
 
-const theme = ref<ThemeKey>('klasik')
-const ground = computed(() => themeInfo(theme.value).ground)
+const THEME = 'ocak'
+const ground = themeInfo(THEME).ground
 
 const itemCount = DEMO_MENU.categories.reduce((n, c) => n + c.items.length, 0)
 const categoryCount = DEMO_MENU.categories.length
@@ -82,27 +80,14 @@ const categoryCount = DEMO_MENU.categories.length
             <div class="origin-top-left" :style="{ width: `${PHONE_W}px`, height: `${PHONE_H}px`, transform: `scale(${scale})` }">
               <div class="h-full overflow-y-auto overscroll-contain [scrollbar-width:none]">
                 <div inert aria-hidden="true">
-                  <MenuTheme :menu="DEMO_MENU" :theme="theme" preview />
+                  <MenuTheme :menu="DEMO_MENU" :theme="THEME" preview />
                 </div>
               </div>
             </div>
           </div>
 
-          <div role="group" aria-label="Tema" class="mt-5 inline-flex rounded-control border border-rule p-1">
-            <button
-              v-for="t in THEMES"
-              :key="t.key"
-              type="button"
-              class="h-9 rounded-[6px] px-4 text-small font-semibold"
-              :class="theme === t.key ? 'bg-graphite text-paper' : 'text-graphite-2 hover:text-graphite'"
-              :aria-pressed="theme === t.key"
-              @click="theme = t.key"
-            >
-              {{ t.name }}
-            </button>
-          </div>
           <p class="mt-3 text-center text-small text-graphite-2">
-            <span class="font-semibold text-graphite">2.</span> Müşterinin telefonunda, seçtiğiniz temayla
+            <span class="font-semibold text-graphite">2.</span> Müşteri QR kodu okutunca telefonunda bu açılır
           </p>
         </div>
       </div>

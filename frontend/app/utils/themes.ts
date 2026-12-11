@@ -28,6 +28,18 @@ export const THEMES: ThemeInfo[] = [
     description: 'Koyu zemin, ortalanmış sakin yazı. Ürün fotoğrafları tabak gibi yuvarlak görünür.',
     ground: '#0F2B31',
   },
+  {
+    key: 'vitrin',
+    name: 'Vitrin',
+    description: 'Açık zemin, beyaz kartlar. Her ürünün fotoğrafı yanında büyük durur; menü kapak fotoğrafıyla açılır.',
+    ground: '#F6F4F0',
+  },
+  {
+    key: 'ocak',
+    name: 'Ocak',
+    description: 'Kömür rengi zemin, ateş turuncusu fiyatlar. Fotoğraflı ürünler tam genişlikte, adı ve fiyatı fotoğrafın üstünde.',
+    ground: '#15110E',
+  },
 ]
 
 export const DEFAULT_THEME: ThemeKey = 'klasik'

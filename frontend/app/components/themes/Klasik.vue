@@ -237,16 +237,18 @@ watch(active, (id) => {
 }
 
 .item.has-photo {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
+  padding-top: 18px;
 }
 
+/* A framed plate: the photo set inside a thin cobalt border, like a tile in its grout. */
 .photo {
-  width: 68px;
-  height: 68px;
-  border-radius: 4px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1.5px solid var(--kobalt);
+  border-radius: 6px;
   object-fit: cover;
   background: #E3E8F3;
 }
