@@ -23,12 +23,13 @@ const adding = computed(() => menu.openKey === `add:${props.category.id}`)
       :count="count"
       :heading-id="headingId"
     />
-    <h2 v-else :id="`${headingId}-title`" class="pb-2">
+    <h2 :id="`${headingId}-title`" class="pb-2">
       <button
         :id="headingId"
         type="button"
         class="group -ml-1 inline-flex min-h-11 max-w-full items-center gap-2 rounded-control px-1 text-left font-condensed text-h2 hover:text-ink"
-        aria-expanded="false"
+        :class="editing && 'bg-ink-wash'"
+        aria-haspopup="dialog"
         @click="menu.open(`cat:${category.id}`)"
       >
         <span class="min-w-0 break-words">{{ category.name }}</span>

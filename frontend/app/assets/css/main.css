@@ -287,3 +287,50 @@
     transition-duration: 0s !important;
   }
 }
+
+/* Panel editors open in a native <dialog>: full screen on a phone, a centered card from md up.
+   .sheet-dialog-sm is a small card at every width (one or two fields). */
+@layer components {
+  .sheet-dialog {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: var(--color-paper);
+    color: var(--color-graphite);
+  }
+  .sheet-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet-dialog::backdrop {
+    background: rgb(38 41 46 / 0.55);
+  }
+  .sheet-dialog-sm {
+    margin: auto;
+    width: min(30rem, calc(100% - 2rem));
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    border-radius: var(--radius-sheet);
+    box-shadow: 0 12px 40px rgb(38 41 46 / 0.25);
+  }
+  @media (min-width: 768px) {
+    .sheet-dialog {
+      margin: auto;
+      height: fit-content;
+      max-height: calc(100dvh - 4rem);
+      border-radius: var(--radius-sheet);
+      box-shadow: 0 12px 40px rgb(38 41 46 / 0.25);
+    }
+    .sheet-dialog:not(.sheet-dialog-sm) {
+      width: min(42rem, calc(100% - 3rem));
+    }
+  }
+  /* The list behind an open dialog doesn't scroll. */
+  html:has(.sheet-dialog[open]) {
+    overflow: hidden;
+  }
+}

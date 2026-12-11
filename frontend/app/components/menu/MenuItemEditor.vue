@@ -306,7 +306,7 @@ const describe = (field: string, helper?: string) =>
   <Teleport to="body">
     <dialog
       ref="dialog"
-      class="item-dialog"
+      class="sheet-dialog"
       :aria-labelledby="`${uid}-title`"
       @cancel.prevent="cancel"
     >
@@ -563,38 +563,3 @@ const describe = (field: string, helper?: string) =>
     </dialog>
   </Teleport>
 </template>
-
-<style>
-.item-dialog {
-  margin: 0;
-  width: 100%;
-  max-width: 100%;
-  height: 100dvh;
-  max-height: 100dvh;
-  padding: 0;
-  border: 0;
-  background: var(--color-paper);
-  color: var(--color-graphite);
-}
-.item-dialog[open] {
-  display: flex;
-  flex-direction: column;
-}
-.item-dialog::backdrop {
-  background: rgb(38 41 46 / 0.55);
-}
-@media (min-width: 768px) {
-  .item-dialog {
-    margin: auto;
-    width: min(42rem, calc(100% - 3rem));
-    height: auto;
-    max-height: calc(100dvh - 4rem);
-    border-radius: var(--radius-sheet);
-    box-shadow: 0 12px 40px rgb(38 41 46 / 0.25);
-  }
-}
-/* The list behind the open dialog doesn't scroll. */
-html:has(.item-dialog[open]) {
-  overflow: hidden;
-}
-</style>
