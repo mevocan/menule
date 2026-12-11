@@ -86,6 +86,7 @@ function trap(event: KeyboardEvent) {
             <p v-if="item.description" class="desc">
               {{ item.description }}
             </p>
+            <AllergenItemInfo :item="item" />
             <p v-if="item.price !== null" class="price">
               {{ formatAmount(item.price) }}&nbsp;TL
             </p>
@@ -93,6 +94,7 @@ function trap(event: KeyboardEvent) {
         </ul>
       </section>
     </component>
+    <AllergenNote :menu="menu" />
 
     <template v-if="categories.length > 1">
       <button

@@ -50,6 +50,7 @@ const markStyle = computed(() => fresh.value?.mark != null ? { animationDelay: `
               :style="markStyle"
             >{{ item.name }}</span>
             <span v-if="item.uncertain" class="tag-check ml-2 align-[1px]">Kontrol et</span>
+            <span v-if="item.info_draft" class="tag-check ml-2 align-[1px]">Bilgiyi onayla</span>
           </span>
           <span v-if="item.description" class="mt-0.5 block text-small text-graphite-2 break-words">
             {{ item.description }}

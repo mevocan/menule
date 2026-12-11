@@ -54,10 +54,19 @@ const features = [
   { title: 'Uydurma yok', text: 'Okunamayan fiyat boş bırakılır, emin olunamayan ürün işaretlenir. Hiçbir şey kendiliğinden yayına çıkmaz.' },
   { title: 'Elle menü', text: 'Fotoğraf şart değil. Kategori ve ürünleri kendiniz yazın; okunan ürünlerle aynı ekranda durur.' },
   { title: 'Düzenleme', text: 'Ürünleri yukarı aşağı taşıyın, başka kategoriye aktarın, fiyatları güncelleyin, ürün fotoğrafı ekleyin.' },
+  { title: 'Alerjen ve kalori', text: '14 alerjen, içindekiler ve porsiyon kalorisi her ürünün altında. Eksikleri yapay zekâ tahmin eder, siz onaylarsınız.' },
   { title: 'Logo', text: 'Logonuz menünün başında ve isterseniz QR kodun ortasında görünür.' },
   { title: 'Hemen yayında', text: 'Menüde yaptığınız her değişiklik müşterinin telefonuna anında yansır.' },
   { title: 'Adres değişmez', text: 'Yayınladıktan sonra menü adresiniz sabit kalır. Fiyat değişse de QR kodu yeniden bastırmanız gerekmez.' },
   { title: 'Uygulama gerekmez', text: 'Müşteriniz telefon kamerasıyla okutur, menü tarayıcıda açılır. İndirme, üyelik yok.' },
+]
+
+/** Toplu tüketim yerleri için uyum tarihleri (Tarım ve Orman Bakanlığı kılavuzu, rev. 10.03.2026). */
+const deadlines = [
+  { who: 'Ulusal zincirler', what: 'İçerik, alerjen ve kalori', when: '1 Temmuz 2026' },
+  { who: 'Aynı ilde 3 ve daha fazla şubesi olanlar', what: 'İçerik, alerjen ve kalori', when: '31 Aralık 2026' },
+  { who: 'Diğer bütün restoran ve kafeler', what: 'İçerik ve alerjen', when: '31 Aralık 2026' },
+  { who: 'Diğer bütün restoran ve kafeler', what: 'Kalori (enerji)', when: '31 Aralık 2027' },
 ]
 
 const faqs = [
@@ -78,6 +87,14 @@ const faqs = [
     a: 'Panelden fiyatı değiştirin. Müşteriler aynı QR kodu okuttuğunda yeni fiyatı görür.',
   },
   {
+    q: 'Menüde alerjen ve kalori yazmak zorunlu mu?',
+    a: 'Evet. Türk Gıda Kodeksi ve Bakanlığın toplu tüketim yerleri kılavuzuna göre restoran ve kafeler ürünlerin içeriğini, 14 alerjeni ve kalorisini müşteriye göstermeli. Bilgi menüde, panoda ya da karekodla (QR) verilebilir. Tarihler yukarıdaki tabloda.',
+  },
+  {
+    q: 'Yapay zekânın tahmini doğru mu?',
+    a: 'Bir başlangıçtır, kesin bilgi değildir. Tarifin en yaygın hâline göre tahmin eder; sizin tarifiniz farklı olabilir. Bu yüzden tahminler siz onaylayana kadar menüde görünmez. Menüdeki bilginin sorumluluğu işletmededir.',
+  },
+  {
     q: 'Sipariş veya ödeme alabilir miyim?',
     a: 'Hayır. Menüle yalnızca menünüzü gösterir; sipariş, sepet ve ödeme yoktur.',
   },
@@ -94,6 +111,7 @@ const faqs = [
         <nav aria-label="Sayfa" class="ml-6 hidden gap-6 md:flex">
           <a href="#ornek" class="font-semibold text-graphite-2 hover:text-graphite">Örnek</a>
           <a href="#nasil" class="font-semibold text-graphite-2 hover:text-graphite">Nasıl çalışır</a>
+          <a href="#yonetmelik" class="font-semibold text-graphite-2 hover:text-graphite">Yönetmelik</a>
           <a href="#sss" class="font-semibold text-graphite-2 hover:text-graphite">Sorular</a>
         </nav>
         <NuxtLink to="/giris" class="btn-text ml-auto">
@@ -209,8 +227,76 @@ const faqs = [
         </div>
       </section>
 
+      <!-- Regulation -->
+      <section id="yonetmelik" aria-labelledby="yonetmelik-title" class="scroll-mt-4 bg-carbon py-16 lg:py-24">
+        <div class="mx-auto grid max-w-6xl gap-10 px-4 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div>
+            <h2 id="yonetmelik-title" class="font-condensed text-h1">
+              Yeni yönetmeliğe hazır
+            </h2>
+            <p class="measure mt-3 text-graphite-2">
+              Restoran ve kafeler artık her ürünün içeriğini, alerjenlerini ve kalorisini müşteriye göstermek zorunda.
+              Bilgi karekodla (QR) da verilebilir: Menüle'de her ürünün altında görünür.
+            </p>
+            <ul class="measure mt-6 space-y-3">
+              <li class="border-l-[3px] border-ink pl-3">
+                <span class="font-semibold">14 alerjen</span>
+                <span class="text-graphite-2"> glüten, süt, yumurta, kuruyemiş, susam ve diğerleri, işaretleyerek</span>
+              </li>
+              <li class="border-l-[3px] border-ink pl-3">
+                <span class="font-semibold">İçindekiler ve kalori</span>
+                <span class="text-graphite-2"> porsiyon başına kcal, ürünün altında</span>
+              </li>
+              <li class="border-l-[3px] border-ink pl-3">
+                <span class="font-semibold">Yapay zekâ taslağı</span>
+                <span class="text-graphite-2"> eksikler tek tuşla tahmin edilir; siz onaylayana kadar menüde görünmez</span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <table class="w-full border-collapse text-left">
+              <caption class="mb-3 text-left text-item font-semibold">
+                Uyum tarihleri
+              </caption>
+              <thead>
+                <tr class="border-b border-graphite text-small text-graphite-2">
+                  <th scope="col" class="py-2 pr-4 font-semibold">
+                    İşletme
+                  </th>
+                  <th scope="col" class="py-2 pr-4 font-semibold">
+                    Bilgi
+                  </th>
+                  <th scope="col" class="py-2 font-semibold whitespace-nowrap">
+                    Son tarih
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="d in deadlines" :key="d.who + d.what" class="border-b border-rule align-top">
+                  <td class="py-3 pr-4">
+                    {{ d.who }}
+                  </td>
+                  <td class="py-3 pr-4 text-graphite-2">
+                    {{ d.what }}
+                  </td>
+                  <td class="py-3 font-semibold whitespace-nowrap tabular-nums">
+                    {{ d.when }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="measure mt-4 text-small text-graphite-2">
+              Kaynak: Türk Gıda Kodeksi Gıda Etiketleme ve Tüketicileri Bilgilendirme Yönetmeliği ve Tarım ve Orman Bakanlığı
+              toplu tüketim yerleri kılavuzu (revizyon 10.03.2026). Bilgilendirme amaçlıdır, hukuki danışmanlık değildir;
+              güncel hâlini Bakanlıktan ya da odanızdan kontrol edin.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- Phone -->
-      <section aria-labelledby="telefon-title" class="bg-carbon py-16 lg:py-24">
+      <section aria-labelledby="telefon-title" class="py-16 lg:py-24">
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:px-8">
           <div>
             <h2 id="telefon-title" class="font-condensed text-h1">
@@ -233,7 +319,7 @@ const faqs = [
       </section>
 
       <!-- FAQ -->
-      <section id="sss" aria-labelledby="sss-title" class="scroll-mt-4 py-16 lg:py-24">
+      <section id="sss" aria-labelledby="sss-title" class="scroll-mt-4 border-t border-rule py-16 lg:py-24">
         <div class="mx-auto max-w-3xl px-4 md:px-8">
           <h2 id="sss-title" class="font-condensed text-h1">
             Sık sorulanlar

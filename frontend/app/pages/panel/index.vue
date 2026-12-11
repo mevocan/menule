@@ -111,6 +111,8 @@ onBeforeUnmount(() => imports.stop())
               {{ uncertainCount }} ürünü kontrol edin
             </button>
 
+            <MenuInfoPanel class="mb-8" />
+
             <div class="space-y-8">
               <MenuCategory
                 v-for="(category, i) in menu.categories"

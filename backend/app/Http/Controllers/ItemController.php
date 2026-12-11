@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Item;
+use App\Services\MenuInfoEstimator;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,6 +22,7 @@ class ItemController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            ...self::infoRules(),
         ]);
 
         $item = $category->items()->create($data + [
@@ -38,6 +42,8 @@ class ItemController extends Controller
             'description' => ['sometimes', 'nullable', 'string', 'max:1000'],
             'price' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'uncertain' => ['sometimes', 'boolean'],
+            ...self::infoRules(),
+            'info_draft' => ['sometimes', 'boolean'],
             'category_id' => ['sometimes', 'integer', Rule::exists('categories', 'id')->where('restaurant_id', $restaurantId)],
         ]);
 
@@ -82,6 +88,64 @@ class ItemController extends Controller
         $item->update(['image_path' => null]);
 
         return response()->json($item->toApi());
+    }
+
+    /**
+     * Seçilen ürünler için içindekiler, alerjen ve kalori taslağı üretir (yapay zekâ).
+     * Taslaklar info_draft ile işaretlenir; sahip onaylayana kadar menüde görünmez.
+     * Frontend ürünleri en fazla 40'lık parçalar halinde gönderir.
+     */
+    public function estimateInfo(Request $request, MenuInfoEstimator $estimator): JsonResponse
+    {
+        $restaurantId = $request->user()->restaurant->id;
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:40'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $items = Item::with('category')
+            ->whereIn('id', $data['ids'])
+            ->whereHas('category', fn ($q) => $q->where('restaurant_id', $restaurantId))
+            ->get();
+
+        abort_if($items->isEmpty(), 404);
+
+        try {
+            $estimates = $estimator->estimate($items->map(fn (Item $item) => [
+                'id' => $item->id,
+                'name' => $item->name,
+                'description' => $item->description,
+                'category' => $item->category->name,
+            ])->values()->all());
+        } catch (ConnectionException|RequestException|\UnexpectedValueException $e) {
+            report($e);
+            abort(503, 'Tahmin şu an yapılamadı. Biraz sonra tekrar deneyin.');
+        }
+
+        $byId = $items->keyBy('id');
+
+        foreach ($estimates as $estimate) {
+            $byId[$estimate['id']]->update([
+                'ingredients' => $estimate['ingredients'],
+                'allergens' => array_values(array_intersect(Item::ALLERGENS, $estimate['allergens'])),
+                'calories' => $estimate['calories'],
+                'info_draft' => true,
+            ]);
+        }
+
+        return response()->json($items->map(fn (Item $item) => $item->refresh()->toApi())->values());
+    }
+
+    /** İçindekiler, alerjen, kalori: üçü de boş bırakılabilir. allergens null = bilgi yok, [] = alerjen yok. */
+    private static function infoRules(): array
+    {
+        return [
+            'ingredients' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'allergens' => ['sometimes', 'nullable', 'array'],
+            'allergens.*' => ['string', 'distinct', Rule::in(Item::ALLERGENS)],
+            'calories' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.Item::MAX_CALORIES],
+        ];
     }
 
     private function authorizeItem(Request $request, Item $item): int

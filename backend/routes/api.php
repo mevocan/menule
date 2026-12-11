@@ -35,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/categories/{category}/items/order', [CategoryController::class, 'itemOrder'])->whereNumber('category');
     Route::post('/categories/{category}/items', [ItemController::class, 'store'])->whereNumber('category');
 
+    Route::post('/items/menu-info', [ItemController::class, 'estimateInfo'])->middleware('throttle:20,1');
     Route::put('/items/{item}', [ItemController::class, 'update'])->whereNumber('item');
     Route::delete('/items/{item}', [ItemController::class, 'destroy'])->whereNumber('item');
     Route::post('/items/{item}/image', [ItemController::class, 'storeImage'])->whereNumber('item');

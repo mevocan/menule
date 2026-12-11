@@ -13,6 +13,10 @@ export interface ItemPayload {
   image_url: string | null
   uncertain: boolean
   sort_order: number
+  ingredients: string | null
+  allergens: string[] | null
+  calories: number | null
+  info_draft: boolean
 }
 
 export interface CategoryPayload {
@@ -28,7 +32,14 @@ export interface ItemInput {
   price?: number | null
   uncertain?: boolean
   category_id?: number
+  ingredients?: string | null
+  allergens?: string[] | null
+  calories?: number | null
+  info_draft?: boolean
 }
+
+/** Yapay zekâ tahmini tek istekte en fazla bu kadar ürün alır (backend sınırı). */
+const ESTIMATE_CHUNK = 40
 
 // decimal(10,2) can arrive as "87.50"; the app works with numbers.
 function normalizeItem(item: ItemPayload) {
@@ -36,6 +47,7 @@ function normalizeItem(item: ItemPayload) {
     ...item,
     price: item.price === null || item.price === '' ? null : Number(item.price),
     uncertain: Boolean(item.uncertain),
+    info_draft: Boolean(item.info_draft),
   }
 }
 
@@ -69,6 +81,11 @@ export const useMenuStore = defineStore('menu', () => {
       .get(),
   )
   const uncertainItems = computed(() => categories.value.flatMap(c => c.items.filter(i => i.uncertain)))
+  const allItems = computed(() => categories.value.flatMap(c => c.items))
+  /** Alerjen bilgisi hiç girilmemiş ürünler. */
+  const missingInfoItems = computed(() => allItems.value.filter(i => i.allergens === null && !i.info_draft))
+  /** Yapay zekâ taslağı onay bekleyen ürünler. */
+  const draftInfoItems = computed(() => allItems.value.filter(i => i.info_draft))
 
   function open(key: string) {
     openKey.value = key
@@ -232,6 +249,18 @@ export const useMenuStore = defineStore('menu', () => {
     await guard(() => api(`/api/categories/${item.category_id}/items/order`, { method: 'PUT', body: { ids } }))
   }
 
+  /** Ürünleri parça parça tahmine gönderir; her parçadan sonra onProgress(bitti, toplam). */
+  async function estimateInfo(ids: number[], onProgress?: (done: number, total: number) => void) {
+    for (let i = 0; i < ids.length; i += ESTIMATE_CHUNK) {
+      const chunk = ids.slice(i, i + ESTIMATE_CHUNK)
+      await guard(async () => {
+        const items = await api<ItemPayload[]>('/api/items/menu-info', { method: 'POST', body: { ids: chunk } })
+        items.forEach(saveItem)
+      })
+      onProgress?.(Math.min(i + ESTIMATE_CHUNK, ids.length), ids.length)
+    }
+  }
+
   async function uploadImage(id: number, image: Blob) {
     const body = new FormData()
     body.append('image', image, 'urun.jpg')
@@ -251,6 +280,9 @@ export const useMenuStore = defineStore('menu', () => {
     fresh,
     categories,
     uncertainItems,
+    missingInfoItems,
+    draftInfoItems,
+    estimateInfo,
     open,
     close,
     load,

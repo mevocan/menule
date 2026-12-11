@@ -10,10 +10,38 @@ export const DEMO_MENU_PHOTO = '/ornek/menu-cekim.jpg'
 /** The exact paper menu the example menu was read from. The generated photo above garbles some prices, so this is what visitors compare against. */
 export const DEMO_MENU_SCAN = '/ornek/usta-kebap-menu.webp'
 
+/**
+ * Yönetmelik bilgisi örneği: yapay zekâ taslağından sonra işletmenin onayladığı hâli gibi.
+ * Kaloriler yaklaşık, bir porsiyon.
+ */
+const INFO: Record<string, { calories: number, allergens: string[], ingredients?: string }> = {
+  'Adana Kebap': { calories: 720, allergens: ['gluten'], ingredients: 'Kuzu kıyma, kuyruk yağı, pul biber, lavaş, soğan, közlenmiş domates ve biber' },
+  'Urfa Kebap': { calories: 700, allergens: ['gluten'] },
+  'Beyti Sarma': { calories: 930, allergens: ['gluten', 'sut'], ingredients: 'Dana kıyma, lavaş, domates sosu, tereyağı, yoğurt' },
+  'Ali Nazik': { calories: 780, allergens: ['sut'], ingredients: 'Kuzu kuşbaşı, közlenmiş patlıcan, süzme yoğurt, tereyağı, sarımsak' },
+  'Kuzu Şiş': { calories: 650, allergens: ['gluten'] },
+  'Tavuk Şiş': { calories: 520, allergens: ['gluten', 'sut'] },
+  'Karışık Izgara': { calories: 1250, allergens: ['gluten', 'sut'] },
+  'Adana Menü': { calories: 1150, allergens: ['gluten', 'sut'] },
+  'Urfa Menü': { calories: 1130, allergens: ['gluten', 'sut'] },
+  'Tavuk Şiş Menü': { calories: 950, allergens: ['gluten', 'sut'] },
+  'Karışık Izgara Menü': { calories: 1450, allergens: ['gluten', 'sut'] },
+  'Lahmacun': { calories: 380, allergens: ['gluten'] },
+  'Kuşbaşı Pide': { calories: 860, allergens: ['gluten', 'yumurta'] },
+  'Kıymalı Pide': { calories: 820, allergens: ['gluten', 'yumurta'] },
+  'Kaşarlı Pide': { calories: 900, allergens: ['gluten', 'sut', 'yumurta'] },
+  'Künefe': { calories: 650, allergens: ['gluten', 'sut', 'sert_kabuklu'], ingredients: 'Kadayıf, hatay peyniri, tereyağı, şeker şurubu, antep fıstığı' },
+  'Sütlaç': { calories: 320, allergens: ['sut'] },
+  'Ayran': { calories: 90, allergens: ['sut'] },
+  'Şalgam': { calories: 30, allergens: [] },
+  'Kola / Fanta': { calories: 140, allergens: [] },
+  'Su': { calories: 0, allergens: [] },
+}
+
 export const DEMO_MENU: PublicMenu = (() => {
   let id = 0
   const item = (name: string, price: number, photo: string | null = null, description: string | null = null) =>
-    ({ id: ++id, name, description, price, image_url: photo ? `/ornek/${photo}.jpg` : null })
+    ({ id: ++id, name, description, price, image_url: photo ? `/ornek/${photo}.jpg` : null, ...INFO[name] })
 
   const categories: PublicCategory[] = [
     {

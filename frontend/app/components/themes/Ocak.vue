@@ -72,6 +72,7 @@ watch(active, (id) => {
               <p v-if="item.description" class="desc">
                 {{ item.description }}
               </p>
+              <AllergenItemInfo :item="item" />
             </template>
             <template v-else>
               <p class="line">
@@ -81,11 +82,13 @@ watch(active, (id) => {
               <p v-if="item.description" class="desc">
                 {{ item.description }}
               </p>
+              <AllergenItemInfo :item="item" />
             </template>
           </li>
         </ul>
       </section>
     </component>
+    <AllergenNote :menu="menu" />
   </div>
 </template>
 

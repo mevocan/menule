@@ -76,6 +76,7 @@ watch(active, (id) => {
               <p v-if="item.description" class="desc">
                 {{ item.description }}
               </p>
+              <AllergenItemInfo :item="item" />
               <p v-if="item.price !== null" class="price">
                 {{ formatPrice(item.price) }}
               </p>
@@ -85,6 +86,7 @@ watch(active, (id) => {
         </ul>
       </section>
     </component>
+    <AllergenNote :menu="menu" />
   </div>
 </template>
 

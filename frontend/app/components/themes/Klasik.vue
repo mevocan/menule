@@ -73,11 +73,13 @@ watch(active, (id) => {
               <p v-if="item.description" class="desc">
                 {{ item.description }}
               </p>
+              <AllergenItemInfo :item="item" />
             </div>
           </li>
         </ul>
       </section>
     </component>
+    <AllergenNote :menu="menu" />
 
     <div class="band band-end" aria-hidden="true" />
   </div>

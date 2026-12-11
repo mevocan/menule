@@ -5,6 +5,10 @@ export interface PublicItem {
   description: string | null
   price: number | null
   image_url: string | null
+  /** Yönetmelik bilgisi. allergens null: girilmemiş, []: alerjen yok. */
+  ingredients?: string | null
+  allergens?: string[] | null
+  calories?: number | null
 }
 
 export interface PublicCategory {

@@ -80,11 +80,13 @@ function toContents() {
             <p v-if="item.description" class="desc">
               {{ item.description }}
             </p>
+            <AllergenItemInfo :item="item" />
             <img v-if="item.image_url" :src="item.image_url" alt="" class="photo" loading="lazy">
           </li>
         </ul>
       </section>
     </component>
+    <AllergenNote :menu="menu" />
   </div>
 </template>
 

@@ -19,17 +19,30 @@ const name = ref(props.item.name)
 const description = ref(props.item.description ?? '')
 const price = ref(props.item.price === null ? '' : formatAmount(props.item.price))
 const categoryId = ref(props.item.category_id)
+const ingredients = ref(props.item.ingredients ?? '')
+const allergens = ref<string[]>([...(props.item.allergens ?? [])])
+// [] (alerjen yok) ile null (bilgi girilmemiş) ayrı: ikisi de boş işaret listesi gösterir.
+const noAllergens = ref(props.item.allergens !== null && props.item.allergens.length === 0)
+const calories = ref(props.item.calories === null ? '' : String(props.item.calories))
+
+watch(allergens, (list) => {
+  if (list.length) noAllergens.value = false
+})
+watch(noAllergens, (none) => {
+  if (none) allergens.value = []
+})
 
 const noErrors = (): FormErrors => ({ message: '', fields: {} })
 const errors = ref<FormErrors>(noErrors())
 const imageError = ref('')
 
-type Busy = 'save' | 'confirm' | 'up' | 'down' | 'delete' | 'image' | 'remove-image'
+type Busy = 'save' | 'confirm' | 'confirm-info' | 'up' | 'down' | 'delete' | 'image' | 'remove-image'
 const busy = ref<Busy | null>(null)
 const confirming = ref<'delete' | 'remove-image' | null>(null)
 
 const nameInput = ref<HTMLInputElement | null>(null)
 const priceInput = ref<{ focus: () => void } | null>(null)
+const caloriesInput = ref<HTMLInputElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const upButton = ref<HTMLButtonElement | null>(null)
 const downButton = ref<HTMLButtonElement | null>(null)
@@ -58,10 +71,14 @@ async function save() {
   const fields: Record<string, string> = {}
   if (!name.value.trim()) fields.name = 'Ürün adını yazın.'
   if (parsed === undefined) fields.price = PRICE_ERROR
+  const kcalText = calories.value.trim()
+  const kcal = kcalText === '' ? null : Number(kcalText)
+  if (kcal !== null && (!Number.isInteger(kcal) || kcal < 0 || kcal > 5000)) fields.calories = 'Kaloriyi 0 ile 5000 arasında tam sayı olarak yazın.'
   if (Object.keys(fields).length) {
     errors.value = { message: '', fields }
     if (fields.name) nameInput.value?.focus()
-    else priceInput.value?.focus()
+    else if (fields.price) priceInput.value?.focus()
+    else caloriesInput.value?.focus()
     return
   }
 
@@ -69,9 +86,14 @@ async function save() {
     name: name.value.trim(),
     description: description.value.trim() || null,
     price: parsed ?? null,
+    ingredients: ingredients.value.trim() || null,
+    allergens: allergens.value.length ? ALLERGENS.map(a => a.key).filter(k => allergens.value.includes(k)) : noAllergens.value ? [] : null,
+    calories: kcal,
   }
   // Saving an item the reader was unsure about means the owner has checked it.
   if (props.item.uncertain) body.uncertain = false
+  // Same for an AI draft of the menu info: saving it is the owner's approval.
+  if (props.item.info_draft) body.info_draft = false
   const target = props.categories.find(c => c.id === categoryId.value)
   const moving = categoryId.value !== props.item.category_id
   if (moving) body.category_id = categoryId.value
@@ -96,6 +118,21 @@ async function confirmCorrect() {
   try {
     await menu.updateItem(props.item.id, { uncertain: false })
     menu.close(props.rowId, `item:${props.item.id}`)
+  }
+  catch (error) {
+    fail(error)
+  }
+  finally {
+    busy.value = null
+  }
+}
+
+async function confirmInfo() {
+  errors.value = noErrors()
+  busy.value = 'confirm-info'
+  try {
+    await menu.updateItem(props.item.id, { info_draft: false })
+    show('Bilgi onaylandı, menüde görünecek')
   }
   catch (error) {
     fail(error)
@@ -271,6 +308,72 @@ const describe = (field: string, helper?: string) =>
           Başka kategoriye taşınan ürün oranın sonuna eklenir.
         </p>
       </div>
+
+      <fieldset class="md:col-span-2 border-t border-rule pt-5">
+        <legend class="float-left w-full text-item font-semibold">
+          İçerik, alerjen ve kalori
+        </legend>
+        <p class="measure clear-left mt-1 text-small text-graphite-2">
+          Yönetmelik gereği menüde gösterilir. Boş bıraktığınız alan menüde görünmez.
+        </p>
+
+        <div v-if="item.info_draft" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <p class="measure flex-1 basis-56 text-small">
+            <span class="tag-check mr-1.5">Tahmin</span>
+            Bu bilgiler yapay zekâyla tahmin edildi. Tarifinize göre düzeltin; onaylayana kadar menüde görünmez.
+          </p>
+          <button type="button" class="btn-secondary" :disabled="busy !== null" @click="confirmInfo">
+            {{ busy === 'confirm-info' ? 'Onaylanıyor…' : 'Doğru' }}
+          </button>
+        </div>
+
+        <div class="mt-4">
+          <label :for="`${uid}-ingredients`" class="label">İçindekiler</label>
+          <textarea
+            :id="`${uid}-ingredients`"
+            v-model="ingredients"
+            rows="2"
+            class="input h-auto min-h-12 py-3"
+            placeholder="Kırmızı mercimek, soğan, havuç, tereyağı"
+            :aria-invalid="!!errors.fields.ingredients || undefined"
+            :aria-describedby="describe('ingredients')"
+          />
+          <FieldError v-if="errors.fields.ingredients" :id="`${uid}-ingredients-error`" :message="errors.fields.ingredients" />
+        </div>
+
+        <fieldset class="mt-5">
+          <legend class="label">
+            Alerjenler
+          </legend>
+          <label class="flex min-h-11 items-center gap-3 font-semibold">
+            <input v-model="noAllergens" type="checkbox" class="size-5 accent-ink">
+            Alerjen içermez
+          </label>
+          <div class="mt-1 grid gap-x-4 sm:grid-cols-2">
+            <label v-for="a in ALLERGENS" :key="a.key" class="flex min-h-11 items-center gap-3">
+              <input v-model="allergens" type="checkbox" :value="a.key" class="size-5 shrink-0 accent-ink">
+              {{ a.label }}
+            </label>
+          </div>
+          <FieldError v-if="errors.fields.allergens" :id="`${uid}-allergens-error`" :message="errors.fields.allergens" />
+        </fieldset>
+
+        <div class="mt-5">
+          <label :for="`${uid}-calories`" class="label">Kalori <span class="font-normal text-graphite-2">(porsiyon, kcal)</span></label>
+          <input
+            :id="`${uid}-calories`"
+            ref="caloriesInput"
+            v-model="calories"
+            type="text"
+            inputmode="numeric"
+            class="input max-w-32 tabular-nums"
+            autocomplete="off"
+            :aria-invalid="!!errors.fields.calories || undefined"
+            :aria-describedby="describe('calories')"
+          >
+          <FieldError v-if="errors.fields.calories" :id="`${uid}-calories-error`" :message="errors.fields.calories" />
+        </div>
+      </fieldset>
 
       <div class="md:col-span-2">
         <p :id="`${uid}-image-label`" class="label">

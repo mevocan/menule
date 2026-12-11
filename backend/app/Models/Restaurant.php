@@ -105,6 +105,7 @@ class Restaurant extends Model
                     'description' => $item->description,
                     'price' => $item->price === null ? null : (float) $item->price,
                     'image_url' => $item->image_path ? Storage::disk('public')->url($item->image_path) : null,
+                    ...$item->publicInfo(),
                 ])->values()->all(),
             ]);
 

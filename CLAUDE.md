@@ -19,7 +19,7 @@ Fotoğraf zorunlu değil: restoran menüsünü sıfırdan elle de oluşturabilir
 |---|---|
 | `restaurants` | user_id, name, slug (unique), theme, logo_path, published_at |
 | `categories` | restaurant_id, name, sort_order |
-| `items` | category_id, name, description, price decimal(10,2) nullable, image_path, uncertain bool, sort_order |
+| `items` | category_id, name, description, price decimal(10,2) nullable, image_path, uncertain bool, sort_order, ingredients text nullable, allergens json nullable, calories nullable, info_draft bool |
 | `menu_imports` | restaurant_id, image_paths json, image_count, status (pending/done/failed), error |
 
 Kurallar:
@@ -64,6 +64,16 @@ Prompt kuralları:
 - Adres, telefon, wifi şifresi, slogan gibi menü dışı yazıları atla.
 - Görsel menü değilse `is_menu: false`.
 
+## Alerjen ve kalori
+
+Türk Gıda Kodeksi ve Bakanlığın toplu tüketim yerleri kılavuzu: ürünlerin içeriği, 14 alerjen ve porsiyon kalorisi müşteriye gösterilir; QR menü kabul edilen yöntem.
+
+- Alanlar `items` üzerinde: `ingredients`, `allergens` (anahtar listesi; `null` girilmemiş, `[]` alerjen yok), `calories` (kcal).
+- Alerjen anahtarları `Item::ALLERGENS` ve `utils/allergens.ts` içinde, aynı sırada.
+- `MenuInfoEstimator` ürün adından tahmin üretir (MenuReader ile aynı model ve yöntem). Sonuç her zaman taslaktır: `info_draft = true`, sahip onaylayana ya da kaydedene kadar herkese açık menüde görünmez.
+- Fotoğraf okuma bu alanları doldurmaz; panelde "yapay zekâyla doldur" düğmesi ayrıdır.
+- Temalar bilgiyi `AllergenItemInfo` ve `AllergenNote` bileşenleriyle gösterir.
+
 ## Limit
 
 - Restoran başına takvim ayında 10 görsel. Her fotoğraf 1 sayılır.
@@ -77,6 +87,7 @@ Prompt kuralları:
 - `GET|PUT /restaurant`, `POST /restaurant/publish`
 - `POST /menu-imports`, `GET /menu-imports/{id}`
 - `categories` ve `items` için CRUD, sıralama, ürün görseli yükleme/silme
+- `POST /items/menu-info` seçilen ürünler (en fazla 40) için içerik, alerjen, kalori taslağı
 - `GET /public/restaurants/{slug}` herkese açık, cache'li
 
 ## Sayfalar
@@ -104,7 +115,7 @@ Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. H
 - Çoklu dil, özel domain
 - Bir kullanıcıya birden fazla restoran, şube
 - Admin paneli, istatistik, ziyaretçi sayacı
-- Varyant/opsiyon tabloları, alerjen, kalori
+- Varyant/opsiyon tabloları, alerjen/besin değeri tabloları (alerjen ve kalori ürün satırındaki alanlardır)
 - AI ile tema veya görsel üretimi
 - Birden fazla LLM sağlayıcısı, model fallback zinciri
 - WebSocket, Redis, Horizon
