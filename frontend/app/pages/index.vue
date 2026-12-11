@@ -34,10 +34,10 @@ const steps = [
   {
     title: 'Temanızı seçin',
     text: 'Menünüz bütün temalarda yan yana önizlenir. Fotoğraflı menüler için Vitrin ve Ocak, sade listeler için Çini, Pano ve Akşam. Seçtiğiniz tema hemen kaydedilir.',
-    img: '/screenshots/03-temalar.png',
-    alt: 'Aynı menünün Çini, Pano ve Akşam temalarında telefon önizlemeleri.',
-    w: 1792,
-    h: 1444,
+    img: '/screenshots/03-temalar.jpg',
+    alt: 'Aynı menünün Çini, Pano, Akşam, Vitrin ve Ocak temalarında telefon önizlemeleri.',
+    w: 2680,
+    h: 1380,
   },
   {
     title: 'QR kodu basın',
@@ -137,10 +137,10 @@ const faqs = [
               fetchpriority="high"
             >
             <img
-              src="/screenshots/menu-cini.png"
+              src="/screenshots/menu-vitrin.jpg"
               width="780"
               height="1688"
-              alt="Aynı menü müşterinin telefonunda, Çini temasıyla."
+              alt="Aynı menü müşterinin telefonunda, Vitrin temasıyla."
               class="absolute -bottom-8 -left-4 hidden w-[28%] rounded-[14px] border-4 border-graphite shadow-pop sm:block lg:-left-10"
             >
           </div>
