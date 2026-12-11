@@ -218,7 +218,7 @@ export const useMenuStore = defineStore('menu', () => {
 
   // Items
 
-  async function addItem(categoryId: number, input: { name: string, price: number | null, description?: string | null }) {
+  async function addItem(categoryId: number, input: Omit<ItemInput, 'name'> & { name: string }) {
     return guard(async () => {
       const item = await api<ItemPayload>(`/api/categories/${categoryId}/items`, { method: 'POST', body: { ...input } })
       saveItem(item)

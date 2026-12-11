@@ -3,27 +3,42 @@ import type Item from '~/models/Item'
 import type { FormErrors } from '~/composables/useApi'
 import type { ItemInput } from '~/stores/menu'
 
+// Without `item` the same card adds a new item to `categoryId`.
 const props = defineProps<{
-  item: Item
-  index: number
-  count: number
-  categories: { id: number, name: string }[]
-  rowId: string
+  item?: Item | null
+  categoryId: number
+  index?: number
+  count?: number
+  categories?: { id: number, name: string }[]
+  rowId?: string
 }>()
 
 const menu = useMenuStore()
 const { show } = useToast()
 
-const uid = `item-${props.item.id}-edit`
-const name = ref(props.item.name)
-const description = ref(props.item.description ?? '')
-const price = ref(props.item.price === null ? '' : formatAmount(props.item.price))
-const categoryId = ref(props.item.category_id)
-const ingredients = ref(props.item.ingredients ?? '')
-const allergens = ref<string[]>([...(props.item.allergens ?? [])])
+const isNew = !props.item
+const uid = props.item ? `item-${props.item.id}-edit` : `add-${props.categoryId}`
+const name = ref(props.item?.name ?? '')
+const description = ref(props.item?.description ?? '')
+const price = ref(props.item?.price == null ? '' : formatAmount(props.item.price))
+const categoryId = ref(props.item?.category_id ?? props.categoryId)
+const ingredients = ref(props.item?.ingredients ?? '')
+const allergens = ref<string[]>([...(props.item?.allergens ?? [])])
 // [] (alerjen yok) ile null (bilgi girilmemiş) ayrı: ikisi de boş işaret listesi gösterir.
-const noAllergens = ref(props.item.allergens !== null && props.item.allergens.length === 0)
-const calories = ref(props.item.calories === null ? '' : String(props.item.calories))
+const noAllergens = ref(props.item?.allergens != null && props.item.allergens.length === 0)
+const calories = ref(props.item?.calories == null ? '' : String(props.item.calories))
+
+// A new item has no id yet: the picked image waits here and is uploaded right after it is created.
+const pendingImage = ref<Blob | null>(null)
+const pendingUrl = ref<string | null>(null)
+const imageUrl = computed(() => props.item?.image_url ?? pendingUrl.value)
+function setPending(image: Blob | null) {
+  if (pendingUrl.value) URL.revokeObjectURL(pendingUrl.value)
+  pendingImage.value = image
+  pendingUrl.value = image ? URL.createObjectURL(image) : null
+}
+onBeforeUnmount(() => setPending(null))
+const announced = ref('')
 
 watch(allergens, (list) => {
   if (list.length) noAllergens.value = false
@@ -36,7 +51,7 @@ const noErrors = (): FormErrors => ({ message: '', fields: {} })
 const errors = ref<FormErrors>(noErrors())
 const imageError = ref('')
 
-type Busy = 'save' | 'confirm' | 'confirm-info' | 'up' | 'down' | 'delete' | 'image' | 'remove-image'
+type Busy = 'save' | 'save-again' | 'confirm' | 'confirm-info' | 'up' | 'down' | 'delete' | 'image' | 'remove-image'
 const busy = ref<Busy | null>(null)
 const confirming = ref<'delete' | 'remove-image' | null>(null)
 
@@ -68,10 +83,11 @@ function fail(error: unknown) {
 }
 
 function cancel() {
-  menu.close(props.rowId)
+  menu.close(props.item ? props.rowId : `add-btn-${props.categoryId}`)
 }
 
-async function save() {
+/** `again`: after adding, empty the card for the next item instead of closing it. */
+async function save(again = false) {
   errors.value = noErrors()
   const parsed = parsePrice(price.value)
   const fields: Record<string, string> = {}
@@ -96,11 +112,26 @@ async function save() {
     allergens: allergens.value.length ? ALLERGENS.map(a => a.key).filter(k => allergens.value.includes(k)) : noAllergens.value ? [] : null,
     calories: kcal,
   }
+
+  if (!props.item) {
+    busy.value = again ? 'save-again' : 'save'
+    try {
+      await addNew({ ...body, name: body.name! }, again)
+    }
+    catch (error) {
+      fail(error)
+    }
+    finally {
+      busy.value = null
+    }
+    return
+  }
+
   // Saving an item the reader was unsure about means the owner has checked it.
   if (props.item.uncertain) body.uncertain = false
   // Same for an AI draft of the menu info: saving it is the owner's approval.
   if (props.item.info_draft) body.info_draft = false
-  const target = props.categories.find(c => c.id === categoryId.value)
+  const target = props.categories?.find(c => c.id === categoryId.value)
   const moving = categoryId.value !== props.item.category_id
   if (moving) body.category_id = categoryId.value
 
@@ -118,7 +149,37 @@ async function save() {
   }
 }
 
+async function addNew(body: ItemInput & { name: string }, again: boolean) {
+  const created = await menu.addItem(categoryId.value, body)
+  let imageFailed = false
+  if (pendingImage.value) {
+    try {
+      await menu.uploadImage(created.id, pendingImage.value)
+    }
+    catch {
+      imageFailed = true
+    }
+  }
+  const note = imageFailed ? `${created.name} eklendi, görsel yüklenemedi` : `${created.name} eklendi`
+  if (!again) {
+    menu.close(`item-${created.id}`)
+    show(note)
+    return
+  }
+  name.value = ''
+  description.value = ''
+  price.value = ''
+  ingredients.value = ''
+  allergens.value = []
+  noAllergens.value = false
+  calories.value = ''
+  setPending(null)
+  announced.value = `${note}.`
+  nameInput.value?.focus()
+}
+
 async function confirmCorrect() {
+  if (!props.item) return
   errors.value = noErrors()
   busy.value = 'confirm'
   try {
@@ -134,6 +195,7 @@ async function confirmCorrect() {
 }
 
 async function confirmInfo() {
+  if (!props.item) return
   errors.value = noErrors()
   busy.value = 'confirm-info'
   try {
@@ -149,6 +211,7 @@ async function confirmInfo() {
 }
 
 async function move(delta: -1 | 1) {
+  if (!props.item) return
   errors.value = noErrors()
   busy.value = delta < 0 ? 'up' : 'down'
   try {
@@ -167,6 +230,7 @@ async function move(delta: -1 | 1) {
 }
 
 async function remove() {
+  if (!props.item) return
   errors.value = noErrors()
   busy.value = 'delete'
   try {
@@ -198,6 +262,10 @@ async function pickImage(event: Event) {
       imageError.value = 'Bu dosya açılamadı. JPG, PNG veya WEBP bir fotoğraf seçin.'
       return
     }
+    if (!props.item) {
+      setPending(image)
+      return
+    }
     await menu.uploadImage(props.item.id, image)
   }
   catch (error) {
@@ -211,6 +279,11 @@ async function pickImage(event: Event) {
 
 async function removeImage() {
   imageError.value = ''
+  if (!props.item) {
+    setPending(null)
+    confirming.value = null
+    return
+  }
   busy.value = 'remove-image'
   try {
     await menu.removeImage(props.item.id)
@@ -237,10 +310,10 @@ const describe = (field: string, helper?: string) =>
       :aria-labelledby="`${uid}-title`"
       @cancel.prevent="cancel"
     >
-      <form class="flex min-h-0 flex-1 flex-col" novalidate @submit.prevent="save">
+      <form class="flex min-h-0 flex-1 flex-col" novalidate @submit.prevent="save()">
         <header class="flex items-center gap-3 border-b border-rule py-1 pr-1 pl-5">
           <h2 :id="`${uid}-title`" class="min-w-0 flex-1 truncate text-item font-semibold">
-            Ürünü düzenle
+            {{ isNew ? 'Ürün ekle' : 'Ürünü düzenle' }}
           </h2>
           <button type="button" class="btn-text size-11 justify-center px-0" aria-label="Kapat" @click="cancel">
             <MenuIcon name="close" />
@@ -250,9 +323,9 @@ const describe = (field: string, helper?: string) =>
         <div class="min-h-0 flex-1 overflow-y-auto">
           <div class="bg-carbon">
             <img
-              v-if="item.image_url"
-              :src="item.image_url"
-              :alt="`${item.name} görseli`"
+              v-if="imageUrl"
+              :src="imageUrl"
+              :alt="`${name || 'Ürün'} görseli`"
               class="h-52 w-full object-cover md:h-60"
             >
             <button
@@ -267,7 +340,7 @@ const describe = (field: string, helper?: string) =>
               <span class="text-small">İsteğe bağlı</span>
             </button>
           </div>
-          <div v-if="item.image_url" class="flex flex-wrap items-center gap-x-5 border-b border-rule px-5">
+          <div v-if="imageUrl" class="flex flex-wrap items-center gap-x-5 border-b border-rule px-5">
             <template v-if="confirming === 'remove-image'">
               <span class="font-semibold">Görsel kaldırılsın mı?</span>
               <button type="button" class="btn-text text-redpen" :disabled="busy !== null" @click="removeImage">
@@ -298,7 +371,7 @@ const describe = (field: string, helper?: string) =>
           <FieldError v-if="imageError" :id="`${uid}-image-error`" class="px-5" :message="imageError" />
 
           <div class="px-5 py-5">
-            <div v-if="item.uncertain" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div v-if="item?.uncertain" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
               <p class="measure flex-1 basis-56 text-small">
                 <span class="tag-check mr-1.5">Kontrol et</span>
                 Bu ürün emin olunmadan okundu. Doğruysa onaylayın, yanlışsa düzeltip kaydedin.
@@ -348,7 +421,7 @@ const describe = (field: string, helper?: string) =>
                     v-model="price"
                     :invalid="!!errors.fields.price"
                     :describedby="describe('price', `${uid}-price-help`)"
-                    :marked="item.uncertain && !price.trim()"
+                    :marked="!!item?.uncertain && !price.trim()"
                   />
                 </div>
                 <FieldError v-if="errors.fields.price" :id="`${uid}-price-error`" :message="errors.fields.price" />
@@ -357,7 +430,7 @@ const describe = (field: string, helper?: string) =>
                 </p>
               </div>
 
-              <div v-if="categories.length > 1">
+              <div v-if="!isNew && categories && categories.length > 1">
                 <label :for="`${uid}-category`" class="label">Kategori</label>
                 <select
                   :id="`${uid}-category`"
@@ -366,7 +439,7 @@ const describe = (field: string, helper?: string) =>
                   :aria-invalid="!!errors.fields.category_id || undefined"
                   :aria-describedby="describe('category_id', `${uid}-category-help`)"
                 >
-                  <option v-for="c in categories" :key="c.id" :value="c.id">
+                  <option v-for="c in categories ?? []" :key="c.id" :value="c.id">
                     {{ c.name }}
                   </option>
                 </select>
@@ -384,7 +457,7 @@ const describe = (field: string, helper?: string) =>
                   Yönetmelik gereği menüde gösterilir. Boş bıraktığınız alan menüde görünmez.
                 </p>
 
-                <div v-if="item.info_draft" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+                <div v-if="item?.info_draft" class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                   <p class="measure flex-1 basis-56 text-small">
                     <span class="tag-check mr-1.5">Tahmin</span>
                     Bu bilgiler yapay zekâyla tahmin edildi. Tarifinize göre düzeltin; onaylayana kadar menüde görünmez.
@@ -442,7 +515,7 @@ const describe = (field: string, helper?: string) =>
                 </div>
               </fieldset>
             </div>
-            <div class="mt-6 flex flex-wrap items-center gap-x-5 border-t border-rule pt-1">
+            <div v-if="!isNew" class="mt-6 flex flex-wrap items-center gap-x-5 border-t border-rule pt-1">
               <template v-if="confirming === 'delete'">
                 <span class="font-semibold">Bu ürün silinsin mi?</span>
                 <button type="button" class="btn-text text-redpen" :disabled="busy !== null" @click="remove">
@@ -456,7 +529,7 @@ const describe = (field: string, helper?: string) =>
                 <button ref="upButton" type="button" class="btn-text gap-1.5" :disabled="index === 0 || busy !== null" @click="move(-1)">
                   <MenuIcon name="up" />Yukarı taşı
                 </button>
-                <button ref="downButton" type="button" class="btn-text gap-1.5" :disabled="index === count - 1 || busy !== null" @click="move(1)">
+                <button ref="downButton" type="button" class="btn-text gap-1.5" :disabled="index === (count ?? 1) - 1 || busy !== null" @click="move(1)">
                   <MenuIcon name="down" />Aşağı taşı
                 </button>
                 <button type="button" class="btn-text ml-auto text-redpen" :disabled="busy !== null" @click="ask('delete')">
@@ -469,12 +542,23 @@ const describe = (field: string, helper?: string) =>
 
         <footer class="flex items-center gap-4 border-t border-rule px-5 py-3">
           <button type="submit" class="btn-primary flex-1 md:flex-none" :disabled="busy !== null">
-            {{ busy === 'save' ? 'Kaydediliyor…' : 'Kaydet' }}
+            <template v-if="isNew">
+              {{ busy === 'save' ? 'Ekleniyor…' : 'Ekle' }}
+            </template>
+            <template v-else>
+              {{ busy === 'save' ? 'Kaydediliyor…' : 'Kaydet' }}
+            </template>
+          </button>
+          <button v-if="isNew" type="button" class="btn-secondary" :disabled="busy !== null" @click="save(true)">
+            {{ busy === 'save-again' ? 'Ekleniyor…' : 'Ekle ve yeni' }}
           </button>
           <button type="button" class="btn-text px-2" @click="cancel">
             Vazgeç
           </button>
         </footer>
+        <p class="sr-only" aria-live="polite">
+          {{ announced }}
+        </p>
       </form>
     </dialog>
   </Teleport>

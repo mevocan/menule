@@ -26,6 +26,7 @@ const markStyle = computed(() => fresh.value?.mark != null ? { animationDelay: `
     <MenuItemEditor
       v-if="isOpen"
       :item="item"
+      :category-id="item.category_id"
       :index="index"
       :count="count"
       :categories="categories"

@@ -51,12 +51,12 @@ const adding = computed(() => menu.openKey === `add:${props.category.id}`)
         <span class="border-l border-rule" />
       </li>
       <li>
-        <MenuItemAdd v-if="adding" :category-id="category.id" />
+        <MenuItemEditor v-if="adding" :category-id="category.id" />
         <button
-          v-else
           :id="`add-btn-${category.id}`"
           type="button"
           class="group grid min-h-14 w-full grid-cols-[minmax(0,1fr)_104px] text-left hover:bg-carbon"
+          aria-haspopup="dialog"
           @click="menu.open(`add:${category.id}`)"
         >
           <span class="flex items-center gap-2 pl-3 font-semibold text-ink group-hover:underline underline-offset-[0.2em]">
