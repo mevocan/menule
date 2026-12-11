@@ -95,6 +95,7 @@ Temalar `components/themes/` altında birer Vue bileşeni; sayı sabit değil. H
 - İçerik: sayfanın tam URL'si.
 - 4 hazır stil (renk, nokta şekli), ortada isteğe bağlı logo.
 - PNG ve SVG indirme. Sunucuda QR saklanmaz.
+- Masa kartı: A6 dik (105×148 mm) basılmaya hazır kart, 300 dpi PNG. Şablonlar `utils/tableCard.ts` içinde (menü temasıyla uyumlu, Gece, Beyaz, Renkli); ad veya logo, "Menümüz için QR kodu okutunuz" ya da "MENÜ" yazısı ve QR. Tarayıcıda canvas ile çizilir, sunucuda saklanmaz.
 
 ## YAPMA
 

@@ -22,13 +22,13 @@ Okunan ürünler kategorileriyle düzenleme ekranına yazılır. Okunamayan fiya
 
 ### 3. Tema seçin
 
-Menü üç temada yan yana önizlenir. Seçilen tema hemen kaydedilir.
+Menü bütün temalarda yan yana önizlenir. Seçilen tema hemen kaydedilir.
 
-![Tema seçimi](frontend/public/screenshots/03-temalar.png)
+![Tema seçimi](frontend/public/screenshots/03-temalar.jpg)
 
 ### 4. QR kodu basın
 
-Dört stil, ortada isteğe bağlı logo. PNG (2048 piksel) veya SVG olarak indirilir. QR kod tamamen tarayıcıda üretilir, sunucuda saklanmaz.
+Masa kartı: A6 boyutunda, basılmaya hazır kart. Dört şablon (menü temasıyla uyumlu, Gece, Beyaz, Renkli), restoran adı veya logo, "Menümüz için QR kodu okutunuz" ya da "MENÜ" yazısı; 300 dpi PNG olarak indirilir. Sadece QR kodu da indirilebilir: dört stil, ortada isteğe bağlı logo, PNG (2048 piksel) veya SVG. Hepsi tarayıcıda üretilir, sunucuda saklanmaz.
 
 ![QR kodu](frontend/public/screenshots/04-qr.png)
 
@@ -36,9 +36,9 @@ Dört stil, ortada isteğe bağlı logo. PNG (2048 piksel) veya SVG olarak indir
 
 `/qr/{slug}` adresi, sunucuda render edilir (SSR), uygulama veya üyelik gerektirmez.
 
-| Çini | Pano | Akşam |
-|---|---|---|
-| ![Çini teması](frontend/public/screenshots/menu-cini.png) | ![Pano teması](frontend/public/screenshots/menu-pano.png) | ![Akşam teması](frontend/public/screenshots/menu-aksam.png) |
+| Vitrin | Ocak | Çini | Pano | Akşam |
+|---|---|---|---|---|
+| ![Vitrin teması](frontend/public/screenshots/menu-vitrin.jpg) | ![Ocak teması](frontend/public/screenshots/menu-ocak.jpg) | ![Çini teması](frontend/public/screenshots/menu-cini.jpg) | ![Pano teması](frontend/public/screenshots/menu-pano.jpg) | ![Akşam teması](frontend/public/screenshots/menu-aksam.jpg) |
 
 ## Özellikler
 

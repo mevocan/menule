@@ -130,7 +130,7 @@ function eyeRadius(s: QrStyle) {
 
     <template v-else>
       <p class="measure mt-2 text-graphite-2">
-        Masalara, menüye ya da vitrine basın. Telefonla okutulunca menünüz açılır.
+        Sadece QR kodu gerekiyorsa: basılı menünüze, vitrine ya da kendi tasarımınıza ekleyin. Telefonla okutulunca menünüz açılır.
       </p>
 
       <div class="mt-6 flex flex-col gap-8 md:flex-row md:items-start">

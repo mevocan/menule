@@ -49,7 +49,8 @@ const { error: loadError, refresh, status } = await useAsyncData('menu-design', 
           <DesignThemePicker v-else />
         </div>
 
-        <DesignQrPanel class="order-5 mx-4 mt-10 mb-24 border-t border-rule pt-8 md:mx-8 lg:order-none lg:mx-0 lg:mb-0 lg:max-w-[720px]" />
+        <DesignTableCard class="order-5 mx-4 mt-10 border-t border-rule pt-8 md:mx-8 lg:order-none lg:mx-0 lg:max-w-[720px]" />
+        <DesignQrPanel class="order-6 mx-4 mt-10 mb-24 border-t border-rule pt-8 md:mx-8 lg:order-none lg:mx-0 lg:mb-0 lg:max-w-[720px]" />
       </div>
     </main>
 
