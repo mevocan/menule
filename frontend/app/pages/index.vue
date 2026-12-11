@@ -98,6 +98,7 @@ const faqs = [
           Menüle
         </NuxtLink>
         <nav aria-label="Sayfa" class="ml-6 hidden gap-6 md:flex">
+          <a href="#ornek" class="font-semibold text-graphite-2 hover:text-graphite">Örnek</a>
           <a href="#nasil" class="font-semibold text-graphite-2 hover:text-graphite">Nasıl çalışır</a>
           <a href="#temalar" class="font-semibold text-graphite-2 hover:text-graphite">Temalar</a>
           <a href="#sss" class="font-semibold text-graphite-2 hover:text-graphite">Sorular</a>
@@ -152,6 +153,9 @@ const faqs = [
           </div>
         </div>
       </section>
+
+      <!-- Worked example: paper menu photo, then the menu made from it -->
+      <HomeDemoMenu />
 
       <!-- How it works -->
       <section id="nasil" aria-labelledby="nasil-title" class="scroll-mt-4 bg-carbon py-16 lg:py-24">
