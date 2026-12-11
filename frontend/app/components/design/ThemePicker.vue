@@ -116,98 +116,101 @@ const frameH = computed(() => Math.round(PHONE_H * scale.value))
 
     <FormBanner v-if="error" class="mt-4" :message="error" />
 
-    <div
-      ref="row"
-      class="mt-6 flex max-w-[480px] items-center justify-center gap-3"
-      role="group"
-      aria-roledescription="tema gezgini"
-      aria-label="Temalar"
-      tabindex="0"
-      @keydown="onKey"
-    >
-      <button
-        type="button"
-        class="grid size-12 shrink-0 place-items-center rounded-full border border-rule bg-paper text-h2 hover:border-line-strong disabled:opacity-30"
-        aria-label="Önceki tema"
-        :disabled="index === 0"
-        @click="go(index - 1)"
-      >
-        <span aria-hidden="true">‹</span>
-      </button>
-
+    <!-- Large screens: phone centred in the column, the name, description and button beside it. -->
+    <div class="mt-6 flex flex-col items-center xl:flex-row xl:justify-center xl:gap-10">
       <div
-        class="relative shrink-0 overflow-hidden rounded-[24px] border-[5px] border-graphite shadow-pop"
-        :style="{ width: `${frameW}px`, height: `${frameH + 10}px`, background: shown.ground }"
-        @touchstart.passive="onTouchStart"
-        @touchend.passive="onTouchEnd"
+        ref="row"
+        class="flex w-full max-w-[480px] items-center justify-center gap-3 xl:w-[480px] xl:shrink-0"
+        role="group"
+        aria-roledescription="tema gezgini"
+        aria-label="Temalar"
+        tabindex="0"
+        @keydown="onKey"
       >
-        <div class="track flex h-full" :style="{ transform: `translateX(-${index * 100}%)` }">
-          <div
-            v-for="(theme, i) in THEMES"
-            :key="theme.key"
-            class="h-full w-full shrink-0 overflow-hidden"
-            :style="{ background: theme.ground }"
-            :aria-hidden="i !== index"
-          >
-            <div class="origin-top-left" :style="{ width: `${PHONE_W}px`, height: `${PHONE_H}px`, transform: `scale(${scale})` }">
-              <!-- The menu scrolls inside the phone; sideways swipes change the theme. -->
-              <div class="h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-                <div inert>
-                  <MenuTheme :menu="previewMenu" :theme="theme.key" preview />
+        <button
+          type="button"
+          class="grid size-12 shrink-0 place-items-center rounded-full border border-rule bg-paper text-h2 hover:border-line-strong disabled:opacity-30"
+          aria-label="Önceki tema"
+          :disabled="index === 0"
+          @click="go(index - 1)"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+
+        <div
+          class="relative shrink-0 overflow-hidden rounded-[24px] border-[5px] border-graphite shadow-pop"
+          :style="{ width: `${frameW}px`, height: `${frameH + 10}px`, background: shown.ground }"
+          @touchstart.passive="onTouchStart"
+          @touchend.passive="onTouchEnd"
+        >
+          <div class="track flex h-full" :style="{ transform: `translateX(-${index * 100}%)` }">
+            <div
+              v-for="(theme, i) in THEMES"
+              :key="theme.key"
+              class="h-full w-full shrink-0 overflow-hidden"
+              :style="{ background: theme.ground }"
+              :aria-hidden="i !== index"
+            >
+              <div class="origin-top-left" :style="{ width: `${PHONE_W}px`, height: `${PHONE_H}px`, transform: `scale(${scale})` }">
+                <!-- The menu scrolls inside the phone; sideways swipes change the theme. -->
+                <div class="h-full overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+                  <div inert>
+                    <MenuTheme :menu="previewMenu" :theme="theme.key" preview />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <button
-        type="button"
-        class="grid size-12 shrink-0 place-items-center rounded-full border border-rule bg-paper text-h2 hover:border-line-strong disabled:opacity-30"
-        aria-label="Sonraki tema"
-        :disabled="index === THEMES.length - 1"
-        @click="go(index + 1)"
-      >
-        <span aria-hidden="true">›</span>
-      </button>
-    </div>
-
-    <div class="mt-5 max-w-[480px] text-center">
-      <div class="flex justify-center gap-2" role="group" aria-label="Tema seç">
         <button
-          v-for="(theme, i) in THEMES"
-          :key="theme.key"
           type="button"
-          class="grid size-6 place-items-center"
-          :aria-label="theme.name"
-          :aria-current="i === index ? 'true' : undefined"
-          @click="go(i)"
+          class="grid size-12 shrink-0 place-items-center rounded-full border border-rule bg-paper text-h2 hover:border-line-strong disabled:opacity-30"
+          aria-label="Sonraki tema"
+          :disabled="index === THEMES.length - 1"
+          @click="go(index + 1)"
         >
-          <span class="block size-2.5 rounded-full" :class="i === index ? 'bg-ink' : 'bg-rule'" />
+          <span aria-hidden="true">›</span>
         </button>
       </div>
 
-      <p class="mt-3 flex items-baseline justify-center gap-2" aria-live="polite">
-        <span class="text-item font-semibold">{{ shown.name }}</span>
-        <span class="text-small text-graphite-2">{{ index + 1 }}/{{ THEMES.length }}</span>
-        <span v-if="shown.key === current" class="text-small font-semibold text-ink">Seçili</span>
-      </p>
-      <p class="mx-auto mt-1 max-w-[360px] text-small text-graphite-2">
-        {{ shown.description }}
-      </p>
+      <div class="mt-5 w-full max-w-[480px] text-center xl:mt-0 xl:w-[300px] xl:text-left">
+        <div class="flex justify-center gap-2 xl:-ml-1.5 xl:justify-start" role="group" aria-label="Tema seç">
+          <button
+            v-for="(theme, i) in THEMES"
+            :key="theme.key"
+            type="button"
+            class="grid size-6 place-items-center"
+            :aria-label="theme.name"
+            :aria-current="i === index ? 'true' : undefined"
+            @click="go(i)"
+          >
+            <span class="block size-2.5 rounded-full" :class="i === index ? 'bg-ink' : 'bg-rule'" />
+          </button>
+        </div>
 
-      <button
-        v-if="shown.key !== current"
-        type="button"
-        class="btn-primary mt-4"
-        :disabled="saving"
-        @click="use(shown.key)"
-      >
-        {{ saving ? 'Kaydediliyor…' : 'Bu temayı kullan' }}
-      </button>
-      <p v-else class="mt-4 text-small text-graphite-2">
-        Menünüz şu an bu temayla görünüyor.
-      </p>
+        <p class="mt-3 flex items-baseline justify-center gap-2 xl:justify-start" aria-live="polite">
+          <span class="text-item font-semibold">{{ shown.name }}</span>
+          <span class="text-small text-graphite-2">{{ index + 1 }}/{{ THEMES.length }}</span>
+          <span v-if="shown.key === current" class="text-small font-semibold text-ink">Seçili</span>
+        </p>
+        <p class="mx-auto mt-1 max-w-[360px] text-small text-graphite-2 xl:mx-0">
+          {{ shown.description }}
+        </p>
+
+        <button
+          v-if="shown.key !== current"
+          type="button"
+          class="btn-primary mt-4"
+          :disabled="saving"
+          @click="use(shown.key)"
+        >
+          {{ saving ? 'Kaydediliyor…' : 'Bu temayı kullan' }}
+        </button>
+        <p v-else class="mt-4 text-small text-graphite-2">
+          Menünüz şu an bu temayla görünüyor.
+        </p>
+      </div>
     </div>
   </section>
 </template>
