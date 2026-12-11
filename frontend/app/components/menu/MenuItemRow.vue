@@ -22,6 +22,7 @@ const markStyle = computed(() => fresh.value?.mark != null ? { animationDelay: `
     :class="fresh && 'row-in'"
     :style="fresh ? { animationDelay: `${fresh.row}ms` } : undefined"
   >
+    <!-- Düzenleyici satırın yerine değil, üstte açılan bir pencerede: liste yerinde kalır. -->
     <MenuItemEditor
       v-if="isOpen"
       :item="item"
@@ -31,17 +32,27 @@ const markStyle = computed(() => fresh.value?.mark != null ? { animationDelay: `
       :row-id="rowId"
     />
     <button
-      v-else
       :id="rowId"
       type="button"
       class="grid min-h-14 w-full grid-cols-[minmax(0,1fr)_104px] text-left hover:bg-carbon"
-      aria-expanded="false"
+      :class="isOpen && 'bg-ink-wash'"
+      aria-haspopup="dialog"
       @click="menu.open(`item:${item.id}`)"
     >
       <span
-        class="flex gap-3 py-3 pr-3"
+        class="flex items-start gap-3 py-3 pr-3"
         :class="item.uncertain ? 'border-l-[3px] border-marker-edge pl-[9px]' : 'pl-3'"
       >
+        <img
+          v-if="item.image_url"
+          :src="item.image_url"
+          alt=""
+          class="size-12 shrink-0 rounded-control object-cover"
+          loading="lazy"
+        >
+        <span v-else class="grid size-12 shrink-0 place-items-center rounded-control bg-carbon text-line-strong">
+          <MenuIcon name="image" />
+        </span>
         <span class="min-w-0 flex-1">
           <span class="block text-item break-words">
             <span
@@ -56,13 +67,6 @@ const markStyle = computed(() => fresh.value?.mark != null ? { animationDelay: `
             {{ item.description }}
           </span>
         </span>
-        <img
-          v-if="item.image_url"
-          :src="item.image_url"
-          alt=""
-          class="size-12 shrink-0 rounded-control object-cover"
-          loading="lazy"
-        >
       </span>
       <span class="flex items-start justify-end border-l border-rule py-3 pr-3 pl-2 text-item tabular-nums">
         <span v-if="item.price !== null" class="whitespace-nowrap">{{ formatAmount(item.price) }}<span class="ml-[0.25em]">₺</span></span>
